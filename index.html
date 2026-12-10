@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>a garden of care</title>
+  <meta name="description" content="A digital garden, an anarchive of care, built for the thesis Spectral feminism and the recording of care in colonial and family photographs.">
+  <!-- Tinos: a free font with the same measurements as Times New Roman,
+       used only on devices that do not have Times (Android, Linux) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       THE GARDEN
+       Two background images stacked (day and night). The night image
+       fades in when the garden rests. On top: the p5 canvas with the
+       lights, the revealed photographs, the links and the panels.
+       ============================================================ -->
+  <main id="garden" class="garden" aria-label="The garden">
+
+    <div class="sky sky-day" aria-hidden="true"></div>
+    <div class="sky sky-night" aria-hidden="true"></div>
+
+    <!-- p5 puts its canvas here (see sketch.js) -->
+    <div id="canvas-holder" aria-hidden="true"></div>
+
+    <!-- Photographs that reveal next to their lights.
+         sketch.js moves them so they follow the light. -->
+    <figure class="reveal reveal-root" id="reveal-charlotte" aria-hidden="true">
+      <img src="charlotte.jpg" alt="" draggable="false">
+      <figcaption>Charlotte Hodge · root record</figcaption>
+    </figure>
+    <figure class="reveal" id="reveal-sunday" aria-live="polite">
+      <img src="sunday.jpg" alt="" draggable="false">
+      <figcaption></figcaption>
+    </figure>
+    <figure class="reveal" id="reveal-chair" aria-live="polite">
+      <img src="chair.jpg" alt="" draggable="false">
+      <figcaption></figcaption>
+    </figure>
+
+    <!-- Title: opens the description of the garden. Under it, the link
+         that reopens the guide. -->
+    <header class="garden-title">
+      <h1><button id="open-about" class="link title-link" type="button"
+                  aria-controls="panel-about" aria-expanded="false">A garden of care</button></h1>
+      <button id="open-guide" class="link guide-link" type="button"></button>
+    </header>
+
+    <!-- Day / night. The only control that works while the garden rests. -->
+    <button id="rest-toggle" class="link rest-toggle" type="button" aria-pressed="false">
+      <span id="rest-label">Let the garden rest</span>
+    </button>
+
+    <!-- Left side link: Charlotte's root record (text from content.js) -->
+    <button id="open-captures" class="link side-button side-left" type="button"
+            aria-controls="panel-captures" aria-expanded="false">charlotte hodge</button>
+
+    <!-- Right side link: the family photographs (text from content.js) -->
+    <button id="open-record" class="link side-button side-right" type="button"
+            aria-controls="panel-record" aria-expanded="false">explore the family photographs</button>
+
+    <!-- Keyboard and screen reader equivalents of the lights.
+         They are invisible until focused; sketch.js draws a ring around
+         the light whose button has focus. Charlotte's button opens
+         nothing: it only shows her note. -->
+    <div class="light-buttons">
+      <button type="button" class="light-button" data-light="charlotte">Charlotte Hodge (light)</button>
+      <button type="button" class="light-button" data-light="sunday">Sunday gathering (light)</button>
+      <button type="button" class="light-button" data-light="chair">Empty chair (light)</button>
+    </div>
+
+    <!-- The note that appears next to Charlotte's light when it is
+         clicked (text from content.js; screen readers hear it through
+         the announcer, so this copy is hidden from them) -->
+    <div id="charlotte-note" class="charlotte-note" aria-hidden="true"></div>
+
+    <!-- The button that reloads the page for the next visitor (text from content.js) -->
+    <button id="refresh-garden" class="pill glass refresh-button" type="button" hidden>
+      <span class="refresh-icon" aria-hidden="true"></span> <span class="refresh-label"></span>
+    </button>
+
+    <!-- The hint that leads down to the glossary (text from content.js) -->
+    <button id="scroll-hint" class="link guide-link scroll-hint" type="button" hidden></button>
+
+    <!-- LEFT PANEL: Charlotte's root record (filled by app.js from records.js) -->
+    <section id="panel-captures" class="panel panel-left glass" hidden
+             aria-labelledby="captures-heading" tabindex="-1">
+      <button class="close glass pill" type="button" data-close>close</button>
+      <div class="panel-scroll">
+        <div class="eyebrow">Root record</div>
+        <h2 id="captures-heading">Charlotte Hodge</h2>
+        <div id="captures-body"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: reading a record (filled by app.js) -->
+    <section id="panel-record" class="panel panel-right glass" hidden
+             aria-labelledby="record-heading" tabindex="-1">
+      <button class="close glass pill" type="button" data-close>close</button>
+      <div class="panel-scroll">
+        <!-- The panel's name for screen readers (the visible title is the record's) -->
+        <div class="sr-only" id="record-heading">the family photographs</div>
+        <div id="record-body"></div>
+      </div>
+    </section>
+
+    <!-- DESCRIPTION PANEL: opened from the title (filled by app.js from content.js) -->
+    <section id="panel-about" class="panel panel-center glass" hidden
+             aria-labelledby="about-heading" tabindex="-1">
+      <button class="close glass pill" type="button" data-close>close</button>
+      <div class="panel-scroll">
+        <h2 id="about-heading"></h2>
+        <div id="about-body"></div>
+      </div>
+    </section>
+
+    <!-- Short line that appears while the garden rests -->
+    <p id="rest-note" class="rest-note" hidden>The garden is resting. Its records are still held.</p>
+  </main>
+
+  <!-- ============================================================
+       GHOSTLY GRAMMAR (filled by app.js from glossary.js)
+       ============================================================ -->
+  <section id="grammar" class="grammar" aria-labelledby="grammar-heading">
+    <div class="grammar-inner">
+      <h2 id="grammar-heading" tabindex="-1">Ghostly Grammar</h2>
+      <dl id="grammar-list" class="grammar-list"></dl>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ENTRY BOX: the first thing a visitor sees. Its one button, "begin",
+       always starts the guide. While it is open the garden and the
+       grammar are made `inert` (nothing can be used).
+       ============================================================ -->
+  <div id="entry" class="entry-veil">
+    <section class="panel panel-center entry-panel glass" role="dialog" aria-modal="true"
+             aria-label="welcome to a garden of care" tabindex="-1">
+      <div class="panel-scroll">
+        <div id="entry-body"></div>
+      </div>
+      <div class="entry-choices row">
+        <button id="entry-begin" type="button" class="pill glass primary"></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       GUIDE: a dark veil over everything except a "window" around the
+       element the step is about (an SVG mask, drawn by app.js), and a
+       small glass box next to that window, one step at a time.
+       ============================================================ -->
+  <svg id="guide-veil" class="guide-veil" hidden aria-hidden="true">
+    <defs>
+      <mask id="guide-mask">
+        <rect width="100%" height="100%" fill="white"/>
+        <g id="guide-holes"></g>
+      </mask>
+    </defs>
+    <rect class="guide-shade" width="100%" height="100%" mask="url(#guide-mask)"/>
+    <g id="guide-outlines"></g>
+  </svg>
+  <section id="guide" class="guide-box glass" hidden role="dialog" aria-labelledby="guide-count" tabindex="-1">
+    <div class="eyebrow" id="guide-count"></div>
+    <p id="guide-text"></p>
+    <div class="row">
+      <button id="guide-back" type="button" class="pill glass small"></button>
+      <button id="guide-next" type="button" class="pill glass small primary"></button>
+      <!-- Only on the last step: the two ways into the garden -->
+      <button id="guide-charlotte" type="button" class="pill glass small primary" hidden></button>
+      <button id="guide-family" type="button" class="pill glass small primary" hidden></button>
+    </div>
+    <button id="guide-skip" type="button" class="link guide-link"></button>
+  </section>
+
+  <!-- Glossary tooltip used by terms inside the panels -->
+  <div id="tooltip" class="tooltip glass" role="tooltip" hidden></div>
+
+  <!-- Spoken updates for screen readers -->
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+
+  <!-- Order matters: data first, then the app, then the p5 sketch -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js"></script>
+  <script src="content.js"></script>
+  <script src="records.js"></script>
+  <script src="glossary.js"></script>
+  <script src="app.js"></script>
+  <script src="sketch.js"></script>
+</body>
+</html>
